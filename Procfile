@@ -1,0 +1,1 @@
+web: gunicorn FeedProject.wggi --log-file -
