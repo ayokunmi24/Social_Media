@@ -12,6 +12,10 @@ def register(request):
     else:
         # Process completed form.
         form = UserCreationForm(data=request.POST)
+        for field in form.fields.values():
+            field.widget.attrs.update({
+                'style': 'width:100%; padding:11px 14px; border:1.5px solid #d0ddd0; border-radius:10px; font-size:13px; font-family:Poppins,sans-serif; background:#f7faf7; color:#1a2e1a; outline:none;'
+                })
     #username has the appropriate characters, the passwords match, 
     # and the user isn’t trying to do anything malicious in their submission
         if form.is_valid():

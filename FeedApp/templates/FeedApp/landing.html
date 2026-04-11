@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>FeedApp — Share your world</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Poppins', sans-serif; background: #eef2ee; min-height: 100vh; display: flex; flex-direction: column; }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 2.5rem; background: #eef2ee; border-bottom: 1px solid #d0ddd0; }
+  .brand { font-size: 20px; font-weight: 600; color: #1e3a2f; letter-spacing: -0.3px; text-decoration: none; }
+  .nav-links { display: flex; gap: 10px; }
+  .btn-ghost { padding: 8px 20px; border: 1.5px solid #1e3a2f; background: transparent; color: #1e3a2f; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 500; text-decoration: none; display: inline-block; }
+  .btn-solid { padding: 8px 20px; border: 1.5px solid #1e3a2f; background: #1e3a2f; color: #eef2ee; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 500; text-decoration: none; display: inline-block; }
+  .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; padding: 5rem 2.5rem; align-items: center; flex: 1; max-width: 1100px; margin: 0 auto; width: 100%; }
+  .hero-left h1 { font-size: 38px; font-weight: 600; line-height: 1.2; margin-bottom: 1rem; color: #1a2e1a; }
+  .hero-left p { font-size: 14px; color: #5a7a5a; margin-bottom: 2rem; line-height: 1.7; font-weight: 300; }
+  .login-card { background: #fff; border: 1px solid #d0ddd0; border-radius: 16px; padding: 2rem; max-width: 340px; }
+  .login-card h2 { font-size: 16px; font-weight: 500; color: #1e3a2f; margin-bottom: 1.5rem; }
+  .btn-login-full { display: block; width: 100%; padding: 11px; background: #1e3a2f; color: #eef2ee; border: none; border-radius: 10px; font-size: 14px; font-family: 'Poppins', sans-serif; font-weight: 500; cursor: pointer; text-align: center; margin-bottom: 1.25rem; text-decoration: none; }
+  .btn-login-full:hover { background: #2d5242; color: #eef2ee; }
+  .divider { text-align: center; font-size: 12px; color: #8aaa8a; margin-bottom: 1.25rem; position: relative; }
+  .divider::before, .divider::after { content: ''; position: absolute; top: 50%; width: 38%; height: 1px; background: #d0ddd0; }
+  .divider::before { left: 0; }
+  .divider::after { right: 0; }
+  .reg-link { text-align: center; font-size: 13px; color: #5a7a5a; }
+  .reg-link a { color: #1e3a2f; font-weight: 600; text-decoration: none; }
+  .preview-cards { display: flex; flex-direction: column; gap: 14px; }
+  .post-card { background: #fff; border: 1px solid #d0ddd0; border-radius: 16px; padding: 1.25rem; }
+  .post-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .uname { font-size: 14px; font-weight: 600; color: #1a2e1a; }
+  .time { font-size: 12px; color: #8aaa8a; }
+  .post-img { width: 100%; height: 130px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
+  .post-text { font-size: 13px; color: #4a6a4a; line-height: 1.6; font-weight: 300; }
+  footer { text-align: center; padding: 1.25rem; font-size: 12px; color: #8aaa8a; border-top: 1px solid #d0ddd0; background: #eef2ee; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="/">FeedApp</a>
+  <div class="nav-links">
+    <a href="{% url 'users:login' %}" class="btn-ghost">Log in</a>
+    <a href="{% url 'users:register' %}" class="btn-solid">Sign up</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-left">
+    <h1>A place to share your world.</h1>
+    <p>Connect with friends, share moments, and discover what's happening around you.</p>
+    <div class="login-card">
+      <h2>Welcome to FeedApp</h2>
+      <a href="{% url 'users:login' %}" class="btn-login-full">Log in</a>
+      <div class="divider">or</div>
+      <p class="reg-link">Don't have an account? <a href="{% url 'users:register' %}">Sign up</a></p>
+    </div>
+  </div>
+
+  <div class="preview-cards">
+    <div class="post-card">
+      <div class="post-top">
+        <div class="avatar" style="background:#ddeaf3; color:#2980b9;">TO</div>
+        <div>
+          <div class="uname">tatsuki</div>
+          <div class="time">2 hours ago</div>
+        </div>
+      </div>
+      <img class="post-img" src="https://images.unsplash.com/photo-1551632811-561732d1e306?w=600&q=80" alt="hiking">
+      <p class="post-text">Beautiful morning hike — nothing beats this view!</p>
+    </div>
+
+    <div class="post-card">
+      <div class="post-top">
+        <div class="avatar" style="background:#ddf0e8; color:#27ae60;">RD</div>
+        <div>
+          <div class="uname">rosemary</div>
+          <div class="time">5 hours ago</div>
+        </div>
+      </div>
+      <p class="post-text">Just finished my first 5K run! So proud of this milestone. Hard work really does pay off.</p>
+    </div>
+
+    <div class="post-card">
+      <div class="post-top">
+        <div class="avatar" style="background:#f0f0d8; color:#b8a000;">AO</div>
+        <div>
+          <div class="uname">adetoye</div>
+          <div class="time">Yesterday</div>
+        </div>
+      </div>
+      <p class="post-text">Tried a new recipe today — homemade ramen from scratch. Took 4 hours but absolutely worth it!</p>
+    </div>
+  </div>
+</section>
+
+<footer>&copy; 2026 FeedApp. All rights reserved.</footer>
+
+</body>
+</html>
