@@ -137,17 +137,9 @@ LOGIN_URL = 'users:login'
 import dj_database_url
 import os
 
-# Database
 DATABASES = {
-    'default': dj_database_url.config(conn_max_age=600, ssl_require=True)
+    'default': dj_database_url.config(
+        default='sqlite:///db.sqlite3',  # fallback for local dev
+        conn_max_age=600
+    )
 }
-
-# Static files
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
-
-# Whitenoise middleware (add after SecurityMiddleware in MIDDLEWARE list)
-# 'whitenoise.middleware.WhiteNoiseMiddleware',
-
-# Allowed hosts
-ALLOWED_HOSTS = ['*']
