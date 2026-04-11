@@ -1,1 +1,1 @@
-web: gunicorn FeedProject.wggi --log-file -
+web: gunicorn FeedProject.wsgi --log-file -
