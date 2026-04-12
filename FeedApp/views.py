@@ -139,3 +139,11 @@ def friends(request):
                 'all_profiles': all_profiles, 'request_received_profiles': request_received_profiles}
 
     return render(request, 'FeedApp/friends.html', context)
+
+
+@login_required
+def delete_post(request, post_id):
+    post = Post.objects.get(id=post_id)
+    if post.username == request.user:
+        post.delete()
+        return redirect('FeedApp:myfeed')
