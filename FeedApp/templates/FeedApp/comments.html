@@ -1,26 +1,167 @@
-comments.html↓
- 
 {% extends "FeedApp/base.html" %}
 {% load bootstrap4 %}
- 
+
 {% block content %}
- 
-<h2><p>Post: {{ post.description }} </p></h2>
-<h2><p><img src="{{ post.image.url }}" class="img-thumbnail" style="max-height:300px" alt="No image"><br><br></p></h2>
- 
-<form method="POST">
-    {% csrf_token %}
+
+<style>
+  .comments-wrap { max-width: 720px; margin: 0 auto; }
+
+  .post-card {
+    background: #fff;
+    border: 1px solid #d0ddd0;
+    border-radius: 16px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .post-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .post-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    background: #ddeaf3; color: #2980b9;
+    flex-shrink: 0;
+    overflow: hidden;
+    text-transform: uppercase;
+    letter-spacing: 0;
+  }
+  .post-uname { font-size: 14px; font-weight: 600; color: #1a2e1a; }
+  .post-time  { font-size: 12px; color: #8aaa8a; }
+  .post-text  { font-size: 14px; color: #1a2e1a; line-height: 1.6; font-weight: 400; margin-bottom: 10px; }
+  .post-img   { width: 100%; max-height: 360px; object-fit: cover; border-radius: 10px; margin-top: 6px; }
+
+  .comments-head {
+    font-size: 13px; font-weight: 600; color: #1a2e1a;
+    margin: 0 4px 0.75rem;
+  }
+  .comments-head .count { color: #8aaa8a; font-weight: 400; margin-left: 4px; }
+
+  .comments-list {
+    background: #fff;
+    border: 1px solid #d0ddd0;
+    border-radius: 16px;
+    padding: 0.25rem 0;
+    margin-bottom: 1rem;
+  }
+  .comment-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    padding: 14px 1.25rem;
+    border-bottom: 1px solid #eef2ee;
+  }
+  .comment-row:last-child { border-bottom: none; }
+  .c-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+    background: #ddf0e8; color: #27ae60;
+    flex-shrink: 0;
+    overflow: hidden;
+    text-transform: uppercase;
+  }
+  .c-avatar.a2 { background: #f0f0d8; color: #b8a000; }
+  .c-avatar.a3 { background: #f0ddea; color: #8e44ad; }
+  .c-avatar.a4 { background: #f0e0d0; color: #d35400; }
+  .c-avatar.a5 { background: #ddeaf3; color: #2980b9; }
+  .c-meta { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+  .c-uname { font-size: 13px; font-weight: 600; color: #1a2e1a; }
+  .c-time  { font-size: 11px; color: #8aaa8a; }
+  .c-text  { font-size: 13px; color: #4a6a4a; line-height: 1.55; font-weight: 300; }
+
+  .empty {
+    text-align: center; padding: 1.5rem;
+    font-size: 13px; color: #8aaa8a; font-weight: 300;
+  }
+
+  .comment-form {
+    background: #fff;
+    border: 1px solid #d0ddd0;
+    border-radius: 16px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .comment-form input[type="text"] {
+    flex: 1;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    color: #1a2e1a;
+    background: #eef2ee;
+    border: 1px solid #d0ddd0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .comment-form input[type="text"]:focus { border-color: #1e3a2f; background: #fff; }
+  .btn-submit {
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: #eef2ee; background: #1e3a2f;
+    border: 1.5px solid #1e3a2f;
+    padding: 9px 18px; border-radius: 8px;
+    cursor: pointer;
+  }
+  .btn-submit:hover { background: #2d5242; border-color: #2d5242; }
+
+  .back-link {
+    display: inline-block; margin-bottom: 1rem;
+    font-size: 12px; color: #5a7a5a; text-decoration: none;
+  }
+  .back-link:hover { color: #1e3a2f; }
+</style>
+
+<div class="comments-wrap">
+
+  <a href="{% url 'FeedApp:myfeed' %}" class="back-link">&larr; Back to feed</a>
+
+  <!-- Post -->
+  <div class="post-card">
+    <div class="post-top">
+      <div class="post-avatar">{{ post.username.username|slice:":2"|upper }}</div>
+      <div>
+        <div class="post-uname">{{ post.username }}</div>
+        <div class="post-time">{{ post.date_posted|date:"M d, Y · g:i A" }}</div>
+      </div>
+    </div>
+    {% if post.description %}
+      <p class="post-text">{{ post.description }}</p>
+    {% endif %}
+    {% if post.image %}
+      <img src="{{ post.image.url }}" class="post-img" alt="">
+    {% endif %}
+  </div>
+
+  <!-- Comments -->
+  <div class="comments-head">Comments <span class="count">&middot; {{ comments|length }}</span></div>
+
+  <div class="comments-list">
     {% for c in comments %}
-    <li>
-        <p> {{c.text}} &nbsp -- &nbsp {{ c.username }}</p>
-    </li>
+      <div class="comment-row">
+        <div class="c-avatar a{% cycle '1' '2' '3' '4' '5' %}">{{ c.username.username|slice:":2"|upper }}</div>
+        <div>
+          <div class="c-meta">
+            <span class="c-uname">{{ c.username }}</span>
+            <span class="c-time">{{ c.date_added|date:"M d, Y" }}</span>
+          </div>
+          <div class="c-text">{{ c.text }}</div>
+        </div>
+      </div>
     {% empty %}
-    <li>There are no comments for this post.</li>
+      <div class="empty">No comments yet — be the first to say something.</div>
     {% endfor %}
-    <p><input type="text" name="comment"></p>
-    <p><button type="submit" name="btn1" value=1>Submit Comment</button></p>
- 
-</form>
- 
+  </div>
+
+  <!-- Add comment -->
+  <form method="POST" class="comment-form">
+    {% csrf_token %}
+    <input type="text" name="comment" placeholder="Write a comment..." autocomplete="off" required>
+    <button type="submit" name="btn1" value="1" class="btn-submit">Post</button>
+  </form>
+
+</div>
+
 {% endblock content %}
- 

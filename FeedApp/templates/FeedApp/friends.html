@@ -1,109 +1,214 @@
 {% extends "FeedApp/base.html" %}
 {% load bootstrap4 %}
- 
+
 {% block content %}
- 
+
 <style>
-    table {
-        font-size: 15px;width:auto;
-    }
- 
-    th,td {
-        border: 1px solid black;padding: 6px;
-    }
+  .friends-wrap { max-width: 860px; margin: 0 auto; }
+
+  .section { margin-bottom: 2rem; }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.9rem; }
+  .section-head h2 { font-size: 18px; font-weight: 600; color: #1a2e1a; margin: 0; }
+  .section-head .count { font-size: 12px; color: #8aaa8a; font-weight: 400; }
+
+  .card-panel {
+    background: #fff;
+    border: 1px solid #d0ddd0;
+    border-radius: 16px;
+    padding: 0.5rem 0;
+    overflow: hidden;
+  }
+
+  .person-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 1.25rem;
+    border-bottom: 1px solid #eef2ee;
+  }
+  .person-row:last-child { border-bottom: none; }
+
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    background: #ddeaf3; color: #2980b9;
+    flex-shrink: 0;
+  }
+  .avatar.a2 { background: #ddf0e8; color: #27ae60; }
+  .avatar.a3 { background: #f0f0d8; color: #b8a000; }
+  .avatar.a4 { background: #f0ddea; color: #8e44ad; }
+  .avatar.a5 { background: #f0e0d0; color: #d35400; }
+
+  .person-info .uname { font-size: 14px; font-weight: 600; color: #1a2e1a; }
+  .person-info .meta  { font-size: 12px; color: #5a7a5a; font-weight: 300; margin-top: 2px; }
+
+  .status-pill {
+    font-size: 11px; font-weight: 500;
+    padding: 4px 10px; border-radius: 999px;
+    text-transform: capitalize; letter-spacing: 0.2px;
+  }
+  .status-pill.sent     { background: #f5efd8; color: #b8860b; }
+  .status-pill.accepted { background: #ddf0e8; color: #1e7a4a; }
+
+  .person-check {
+    width: 18px; height: 18px;
+    accent-color: #1e3a2f;
+    cursor: pointer;
+  }
+
+  .empty {
+    text-align: center; padding: 1.25rem;
+    font-size: 13px; color: #8aaa8a; font-weight: 300;
+  }
+
+  .action-bar { display: flex; justify-content: flex-end; padding: 1rem 1.25rem; border-top: 1px solid #eef2ee; }
+  .btn-primary-sm {
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: #eef2ee; background: #1e3a2f;
+    border: 1.5px solid #1e3a2f;
+    padding: 8px 20px; border-radius: 8px;
+    cursor: pointer; text-decoration: none;
+  }
+  .btn-primary-sm:hover { background: #2d5242; border-color: #2d5242; }
+  .btn-primary-sm:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>
- 
-<h2><p>My Friends</p></h2>
-<table>
-    <tr>
-        <th>Username</th>
-        <th>First Name</th>
-        <th>Last Name</th>
-        <th>Email</th>
-        <th>Member Since</th>
-    </tr>
-    {% for friend in user_friends_profiles %}
-    <tr>
-        <td>{{friend}}</td>
-        <td>{{friend.first_name}}</td>
-        <td>{{friend.last_name}}</td>
-        <td>{{friend.email}}</td>
-        <td>{{friend.created|date:"M d Y"}}</td>
-    </tr>
-    {% endfor %}
-</table>
- 
-<br><br>
- 
-<h2><p> Friend Requests sent</p></h2>
-<table>
-    <tr>
-        <th>Username</th>
-        <th>First Name</th>
-        <th>Last Name</th>
-        <th>Date Sent</th>
-        <th>Status</th>
- 
-    </tr>
-        {% for r in user_relationships %}
-    <tr>
-        <td>{{r.receiver}}</td>
-        <td>{{r.receiver.first_name}}</td>
-        <td>{{r.receiver.last_name}}</td>
-        <td>{{r.created}}</td>
-        <td>{{r.status}}</td>
-    </tr>
-    {% endfor %}
-</table>
-<br><br>
- 
-<h2><p>Send a Friend Request</p></h2>
-<form action="{% url 'FeedApp:friends' %}" method='post'>
-    {% csrf_token %}
-    <table>
-        <tr>
-            <th>Users</th>
-            <th>First Name</th>
-            <th>Last Name</th>
-            <th>Request</th>
-        </tr>
-    {% for profile in all_profiles %}
-    <tr>
-        <td>{{profile}}</td>
-        <td>{{profile.first_name}}</td>
-        <td>{{profile.last_name}}</td>
-        <td><input type="checkbox" name="send_requests" value="{{profile.id}}"></td>
-    </tr>
-    {% endfor %}
-    </table>
-    <br><br>
-    <button name="submit" class="btn btn-outline-primary" style="float: left;">Send Request</button>
-</form>
- 
-<br><br><br><br>
- 
-<h2><p>Friend Request received</p></h2>
-<form action="{% url 'FeedApp:friends' %}" method='post'>
-    {% csrf_token %}
-    <table>
-        <tr>
-            <th>Users</th>
-            <th>First Name</th>
-            <th>Last Name</th>
-            <th>Request</th>
-        </tr>
-    {% for rr in request_received_profiles %}
-    <tr>
-        <td>{{rr.sender}}</td>
-        <td>{{rr.sender.first_name}}</td>
-        <td>{{rr.sender.last_name}}</td>
-        <td><input type="checkbox" name="receive_requests" value="{{rr.id}}"></td>
-    </tr>
-    {% endfor %}
-    </table>
-    <br><br>
-    <button name="submit" class="btn btn-outline-primary" style="float: left;">Approve Request</button>
-    <br><br><br><br>
-</form>
- 
+
+<div class="friends-wrap">
+
+  <!-- My Friends -->
+  <div class="section">
+    <div class="section-head">
+      <h2>My Friends</h2>
+      <span class="count">{{ user_friends_profiles|length }} {% if user_friends_profiles|length == 1 %}friend{% else %}friends{% endif %}</span>
+    </div>
+    <div class="card-panel">
+      {% for friend in user_friends_profiles %}
+        <div class="person-row">
+          <div class="avatar a{% cycle '1' '2' '3' '4' '5' %}">
+            {% if friend.first_name %}{{ friend.first_name|slice:":1"|upper }}{% else %}{{ friend|slice:":1"|upper }}{% endif %}{% if friend.last_name %}{{ friend.last_name|slice:":1"|upper }}{% else %}{{ friend|slice:"1:2"|upper }}{% endif %}
+          </div>
+          <div class="person-info">
+            <div class="uname">{{ friend }}</div>
+            <div class="meta">
+              {% if friend.first_name or friend.last_name %}{{ friend.first_name }} {{ friend.last_name }} &middot; {% endif %}
+              {% if friend.email %}{{ friend.email }} &middot; {% endif %}
+              Member since {{ friend.created|date:"M Y" }}
+            </div>
+          </div>
+          <div></div>
+        </div>
+      {% empty %}
+        <div class="empty">You don't have any friends yet — send a request below.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Friend Requests Sent -->
+  <div class="section">
+    <div class="section-head">
+      <h2>Friend Requests Sent</h2>
+      <span class="count">{{ user_relationships|length }} pending</span>
+    </div>
+    <div class="card-panel">
+      {% for r in user_relationships %}
+        <div class="person-row">
+          <div class="avatar a{% cycle '2' '3' '4' '5' '1' %}">
+            {% if r.receiver.first_name %}{{ r.receiver.first_name|slice:":1"|upper }}{% else %}{{ r.receiver|slice:":1"|upper }}{% endif %}{% if r.receiver.last_name %}{{ r.receiver.last_name|slice:":1"|upper }}{% else %}{{ r.receiver|slice:"1:2"|upper }}{% endif %}
+          </div>
+          <div class="person-info">
+            <div class="uname">{{ r.receiver }}</div>
+            <div class="meta">
+              {% if r.receiver.first_name or r.receiver.last_name %}{{ r.receiver.first_name }} {{ r.receiver.last_name }} &middot; {% endif %}
+              Sent {{ r.created|date:"M d, Y" }}
+            </div>
+          </div>
+          <span class="status-pill {{ r.status }}">{{ r.status }}</span>
+        </div>
+      {% empty %}
+        <div class="empty">No outgoing requests.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Friend Requests Received -->
+  <div class="section">
+    <div class="section-head">
+      <h2>Friend Requests Received</h2>
+      <span class="count">{{ request_received_profiles|length }} waiting</span>
+    </div>
+    <form action="{% url 'FeedApp:friends' %}" method="post">
+      {% csrf_token %}
+      <div class="card-panel">
+        {% for rr in request_received_profiles %}
+          <div class="person-row">
+            <div class="avatar a{% cycle '3' '4' '5' '1' '2' %}">
+              {% if rr.sender.first_name %}{{ rr.sender.first_name|slice:":1"|upper }}{% else %}{{ rr.sender|slice:":1"|upper }}{% endif %}{% if rr.sender.last_name %}{{ rr.sender.last_name|slice:":1"|upper }}{% else %}{{ rr.sender|slice:"1:2"|upper }}{% endif %}
+            </div>
+            <div class="person-info">
+              <div class="uname">{{ rr.sender }}</div>
+              <div class="meta">
+                {% if rr.sender.first_name or rr.sender.last_name %}{{ rr.sender.first_name }} {{ rr.sender.last_name }} &middot; {% endif %}
+                wants to connect
+              </div>
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#5a7a5a;cursor:pointer;">
+              <input type="checkbox" class="person-check" name="receive_requests" value="{{ rr.id }}">
+              Accept
+            </label>
+          </div>
+        {% empty %}
+          <div class="empty">No incoming requests right now.</div>
+        {% endfor %}
+        {% if request_received_profiles %}
+          <div class="action-bar">
+            <button type="submit" name="submit" class="btn-primary-sm">Approve Selected</button>
+          </div>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <!-- Send a Friend Request -->
+  <div class="section">
+    <div class="section-head">
+      <h2>Send a Friend Request</h2>
+      <span class="count">{{ all_profiles|length }} people you may know</span>
+    </div>
+    <form action="{% url 'FeedApp:friends' %}" method="post">
+      {% csrf_token %}
+      <div class="card-panel">
+        {% for profile in all_profiles %}
+          <div class="person-row">
+            <div class="avatar a{% cycle '4' '5' '1' '2' '3' %}">
+              {% if profile.first_name %}{{ profile.first_name|slice:":1"|upper }}{% else %}{{ profile|slice:":1"|upper }}{% endif %}{% if profile.last_name %}{{ profile.last_name|slice:":1"|upper }}{% else %}{{ profile|slice:"1:2"|upper }}{% endif %}
+            </div>
+            <div class="person-info">
+              <div class="uname">{{ profile }}</div>
+              <div class="meta">
+                {% if profile.first_name or profile.last_name %}{{ profile.first_name }} {{ profile.last_name }}{% else %}New member{% endif %}
+              </div>
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#5a7a5a;cursor:pointer;">
+              <input type="checkbox" class="person-check" name="send_requests" value="{{ profile.id }}">
+              Add
+            </label>
+          </div>
+        {% empty %}
+          <div class="empty">You've connected with everyone — check back later.</div>
+        {% endfor %}
+        {% if all_profiles %}
+          <div class="action-bar">
+            <button type="submit" name="submit" class="btn-primary-sm">Send Requests</button>
+          </div>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+</div>
+
 {% endblock content %}

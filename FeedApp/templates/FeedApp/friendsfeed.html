@@ -1,34 +1,52 @@
 {% extends "FeedApp/base.html" %}
 {% load bootstrap4 %}
-{% load crispy_forms_tags %}
- 
+
 {% block content %}
- 
-<h1><p> Posts </p></h1>
+
+<h1 style="font-size: 22px; font-weight: 600; color: #1a2e1a; margin-bottom: 0.25rem;">Friends Feed</h1>
+<p style="font-size: 13px; color: #5a7a5a; font-weight: 300; margin-bottom: 1.5rem;">Latest posts from people you follow.</p>
+
 <form method="POST">
-{% csrf_token %}
-<table style="font-size: 25px;width: 100%;">
- 
-{% for p,c,l in zipped_list %}
-<tr style="border: 1px solid black;padding: 6px;">
-    <td>{{p.username}}:&nbsp {{p}} <br>
-    {% if p.image %}
-    <img src="{{p.image.url}}" class="img-thumbnail" style="max-height:300px;" alt="">
-    {% endif %}
-    </td>
-<tr style="border: 1px solid black;padding: 6px;">
-    <td>{{ p.date_posted }}</td>
-    <td>
-        <button type="submit" name="like" value={{p.id}} style="background-color: transparent;border: none;">
-        Like: &nbsp {{l}}
+  {% csrf_token %}
+
+  <table style="width: 100%; border-collapse: separate; border-spacing: 0 12px;">
+
+    {% for p,c,l in zipped_list %}
+    <tr>
+      <td colspan="3" style="background: #fff; border: 1px solid #d0ddd0; border-radius: 16px 16px 0 0; padding: 1.25rem;">
+        <span style="font-size: 14px; font-weight: 600; color: #1a2e1a;">{{ p.username }}</span>
+        <span style="font-size: 13px; color: #5a7a5a; font-weight: 300;">&nbsp; {{ p }}</span>
+        <br>
+        {% if p.image %}
+        <img src="{{ p.image.url }}" class="img-thumbnail" style="max-height: 300px; border-radius: 10px; margin-top: 10px;" alt="">
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <td style="background: #fff; border: 1px solid #d0ddd0; border-top: none; border-radius: 0 0 0 16px; padding: 0.75rem 1.25rem; font-size: 12px; color: #8aaa8a;">
+        {{ p.date_posted }}
+      </td>
+      <td style="background: #fff; border: 1px solid #d0ddd0; border-top: none; border-left: none; padding: 0.75rem 1rem; font-size: 13px; color: #5a7a5a;">
+        <button type="submit" name="like" value="{{ p.id }}"
+          style="font-size: 13px; color: #1e3a2f; background: transparent; border: 1.5px solid #1e3a2f; padding: 4px 14px; border-radius: 8px; cursor: pointer; font-family: 'Poppins', sans-serif; font-weight: 500;"
+          onmouseover="this.style.background='#1e3a2f';this.style.color='#eef2ee';"
+          onmouseout="this.style.background='transparent';this.style.color='#1e3a2f';">
+          &#9829; &nbsp;Like &middot; {{ l }}
         </button>
-    </td>
-    <td>Comments: &nbsp <a href="{% url 'FeedApp:comments' p.id %}">{{c}}</a></td>
-</tr>
-</tr>
-{% endfor %}
- 
-</table>
+      </td>
+      <td style="background: #fff; border: 1px solid #d0ddd0; border-top: none; border-left: none; border-radius: 0 0 16px 0; padding: 0.75rem 1rem; font-size: 13px; color: #5a7a5a;">
+        Comments: &nbsp;<a href="{% url 'FeedApp:comments' p.id %}" style="color: #1e3a2f; font-weight: 600; text-decoration: none;">{{ c }}</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td style="background: #fff; border: 1px solid #d0ddd0; border-radius: 16px; padding: 2rem; text-align: center; font-size: 13px; color: #8aaa8a; font-weight: 300;">
+        No posts from your friends yet — try sending a few friend requests.
+      </td>
+    </tr>
+    {% endfor %}
+
+  </table>
 </form>
- 
+
 {% endblock content %}

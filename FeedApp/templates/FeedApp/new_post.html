@@ -3,19 +3,130 @@
 
 {% block content %}
 
-    <h2><p>New Post:</p></h2>
-    <!-- You must remeber to include the enctype property in the form tag for the uplaoded file
-     to be attached to the request properly -->
+<style>
+  .post-wrap { max-width: 640px; margin: 0 auto; }
 
-<form action="{% url 'FeedApp:new_post' %}" method="post" enctype="multipart/form-data">
+  .post-header { margin-bottom: 1.25rem; }
+  .post-header h1 { font-size: 22px; font-weight: 600; color: #1a2e1a; margin: 0 0 4px; }
+  .post-header p  { font-size: 13px; color: #5a7a5a; font-weight: 300; margin: 0; }
 
-    {% csrf_token %}
-    {% bootstrap_form form %}
+  .post-card {
+    background: #fff;
+    border: 1px solid #d0ddd0;
+    border-radius: 16px;
+    padding: 1.75rem;
+  }
 
-    <br><br>
-    <button name="submit" class="btn btn-primary">Post</button>
-</form>
+  .post-form .form-group { margin-bottom: 1.1rem; }
+  .post-form label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: #1e3a2f;
+    margin-bottom: 6px;
+    letter-spacing: 0.2px;
+  }
+  .post-form textarea,
+  .post-form input[type="text"] {
+    width: 100%;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    color: #1a2e1a;
+    background: #eef2ee;
+    border: 1px solid #d0ddd0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .post-form textarea:focus,
+  .post-form input[type="text"]:focus { border-color: #1e3a2f; background: #fff; }
+  .post-form textarea { min-height: 120px; resize: vertical; line-height: 1.6; }
 
+  .post-form input[type="file"] {
+    width: 100%;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    color: #5a7a5a;
+    background: #eef2ee;
+    border: 1px dashed #d0ddd0;
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+  }
+  .post-form input[type="file"]::file-selector-button {
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px; font-weight: 500;
+    color: #1e3a2f;
+    background: #fff;
+    border: 1.5px solid #1e3a2f;
+    border-radius: 8px;
+    padding: 6px 14px;
+    margin-right: 12px;
+    cursor: pointer;
+  }
+  .post-form input[type="file"]::file-selector-button:hover {
+    background: #1e3a2f; color: #eef2ee;
+  }
+
+  .post-form .helptext,
+  .post-form .form-text { display: block; font-size: 11px; color: #8aaa8a; margin-top: 4px; font-weight: 300; }
+  .post-form .errorlist { list-style: none; padding: 0; margin: 6px 0 0; font-size: 12px; color: #c0392b; }
+
+  .post-actions { display: flex; gap: 10px; align-items: center; margin-top: 1.5rem; }
+  .btn-post {
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: #eef2ee; background: #1e3a2f;
+    border: 1.5px solid #1e3a2f;
+    padding: 9px 22px; border-radius: 8px;
+    cursor: pointer;
+  }
+  .btn-post:hover { background: #2d5242; border-color: #2d5242; }
+  .btn-cancel {
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: #1e3a2f; background: transparent;
+    border: 1.5px solid #1e3a2f;
+    padding: 8px 20px; border-radius: 8px;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-cancel:hover { background: #1e3a2f; color: #eef2ee; }
+</style>
+
+<div class="post-wrap">
+
+  <div class="post-header">
+    <h1>New Post</h1>
+    <p>Share a thought or a photo with your friends.</p>
+  </div>
+
+  <div class="post-card">
+    <form class="post-form" action="{% url 'FeedApp:new_post' %}" method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <ul class="errorlist">
+          {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<small class="helptext">{{ field.help_text }}</small>{% endif %}
+          {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+      {% endfor %}
+
+      <div class="post-actions">
+        <button type="submit" name="submit" class="btn-post">Post</button>
+        <a href="{% url 'FeedApp:myfeed' %}" class="btn-cancel">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+</div>
 
 {% endblock content %}
-
